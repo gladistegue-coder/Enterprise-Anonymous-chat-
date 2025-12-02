@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Enterprise Anonymous Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ============ AUTH SECTION ============ -->
+
+  <!-- LOGIN FORM -->
+  <div class="container" id="login-container">
+    <h2>Login</h2>
+    <form id="login-form">
+      <label for="login-email">Email</label>
+      <input type="email" id="login-email" required placeholder="Enter your email" />
+
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" required placeholder="Enter your password" />
+
+      <button type="submit" class="btn">Login</button>
+    </form>
+    <div class="toggle-link">
+      Don't have an account? <a href="#" id="show-signup">Sign up</a>
+    </div>
+  </div>
+
+  <!-- SIGNUP FORM -->
+  <div class="container" id="signup-container" style="display:none;">
+    <h2>Register</h2>
+    <form id="signup-form">
+      <!-- Role -->
+      <label for="user-role">Select your role</label>
+      <select id="user-role" required>
+        <option value="" disabled selected>Select role</option>
+        <option value="employee">Employee</option>
+        <option value="manager">Manager</option>
+        <option value="admin">Admin</option>
+      </select>
+
+      <!-- Department (only for employees) -->
+      <div id="employee-dept-section" style="display:none; margin-top: 15px;">
+        <button type="button" id="show-dept-btn">Select Department</button>
+        <div id="department-select-container" style="display:none; margin-top:10px;">
+          <label for="employee-department">Choose your Department</label>
+          <select id="employee-department">
+            <option value="" disabled selected>Select your department</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Sales">Sales</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Name / email / password -->
+      <label for="signup-name">Name</label>
+      <input type="text" id="signup-name" required placeholder="Your full name" />
+
+      <label for="signup-email">Email</label>
+      <input type="email" id="signup-email" required placeholder="Your email address" />
+
+      <label for="signup-password">Password</label>
+      <input type="password" id="signup-password" required placeholder="Create a password" />
+
+      <label for="signup-password-confirm">Confirm Password</label>
+      <input
+        type="password"
+        id="signup-password-confirm"
+        required
+        placeholder="Confirm your password"
+      />
+
+      <div id="signup-error" class="error-msg"></div>
+
+      <button type="submit" class="btn">Register</button>
+    </form>
+    <div class="toggle-link">
+      Already have an account? <a href="#" id="show-login">Login</a>
+    </div>
+  </div>
+
+  <!-- ============ EMPLOYEE INTERFACE ============ -->
+
+  <div id="employee-view" class="chat-view" style="display:none;">
+    <div class="chat-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <!-- Identity -->
+        <div class="user-card">
+          <div class="user-initials" id="emp-user-initials">E</div>
+          <div>
+            <div class="user-label">Your anonymous identity</div>
+            <div id="emp-anon-name" class="user-name">Anonymous Employee</div>
+          </div>
+        </div>
+
+        <!-- Channels -->
+        <div class="sidebar-section">
+          <h3>Channels</h3>
+          <ul id="emp-channel-list" class="channel-list">
+            <!-- General group -->
+            <li class="channel-item active" data-group-id="general">
+              <span># General</span>
+            </li>
+            <!-- Department groups (example static items, later from DB) -->
+            <li class="channel-item" data-group-id="dept-hr">
+              <span># HR Department</span>
+            </li>
+            <li class="channel-item" data-group-id="dept-eng">
+              <span># Engineering Department</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Request department access -->
+        <div class="sidebar-section">
+          <h3>Request access</h3>
+          <label for="emp-request-dept" style="font-size:0.85rem;">Department</label>
+          <select id="emp-request-dept">
+            <option value="" selected disabled>Select department</option>
+            <option value="HR">HR</option>
+            <option value="Finance">Finance</option>
+            <option value="Engineering">Engineering</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Sales">Sales</option>
+          </select>
+          <button id="emp-send-request" class="btn" style="margin-top:6px;">Send request</button>
+          <div id="emp-request-msg" class="error-msg" style="margin-top:6px;"></div>
+        </div>
+
+        <!-- Surveys list -->
+        <div class="sidebar-section">
+          <h3>Surveys</h3>
+          <ul id="emp-survey-list" class="channel-list">
+            <!-- Survey items will be listed here -->
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Main chat -->
+      <main class="chat-main">
+        <header class="chat-header">
+          <div>
+            <div id="emp-current-channel-name" class="channel-title"># General</div>
+            <div class="channel-subtitle">General discussion</div>
+          </div>
+          <div class="chat-header-right">
+            <span id="emp-online-count">12 online</span>
+          </div>
+        </header>
+
+        <section id="emp-message-list" class="message-list">
+          <!-- Messages for employee will appear here -->
+        </section>
+
+        <!-- Survey area (when a survey is selected) -->
+        <section id="emp-survey-area" style="padding:8px 18px 4px 18px;">
+          <!-- Build survey question + options A/B/C here in JS -->
+        </section>
+
+        <!-- Input bar -->
+        <footer class="chat-input-bar">
+          <button id="emp-emoji-btn" type="button" class="icon-btn" title="Emojis">😊</button>
+
+          <div class="input-wrapper">
+            <input id="emp-message-input" type="text" placeholder="Type a message..." autocomplete="off" />
+          </div>
+
+          <button id="emp-mic-btn" type="button" class="icon-btn" title="Voice message">🎙️</button>
+          <button id="emp-send-btn" type="button" class="icon-btn send-btn" title="Send">➤</button>
+        </footer>
+
+        <!-- Emoji picker -->
+        <div id="emp-emoji-picker" class="emoji-picker" style="display:none;">
+          <span class="emoji">😀</span>
+          <span class="emoji">😂</span>
+          <span class="emoji">😊</span>
+          <span class="emoji">😍</span>
+          <span class="emoji">🤔</span>
+          <span class="emoji">🎉</span>
+          <span class="emoji">👍</span>
+          <span class="emoji">🙏</span>
+        </div>
+
+        <!-- Recording indicator -->
+        <div id="emp-recording-indicator" class="recording-indicator" style="display:none;">
+          Recording... (press mic again to stop)
+        </div>
+      </main>
+    </div>
+  </div>
+
+<!-- ============ MANAGER INTERFACE ============ -->
+<div id="manager-view" class="chat-view" style="display:none;">
+  <div class="chat-layout">
+    <aside class="sidebar">
+      <div class="user-card">
+        <div class="user-initials" id="mgr-user-initials">M</div>
+        <div>
+          <div class="user-label">Your anonymous identity</div>
+          <div id="mgr-anon-name" class="user-name">Anonymous Manager</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Channels</h3>
+        <ul id="mgr-channel-list" class="channel-list">
+          <li class="channel-item active" data-group-id="general">
+            <span># General</span>
+          </li>
+          <li class="channel-item" data-group-id="dept-hr">
+            <span># HR Department</span>
+          </li>
+          <li class="channel-item" data-group-id="dept-eng">
+            <span># Engineering Department</span>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <h3>Create group</h3>
+        <input type="text" id="mgr-group-name" placeholder="e.g. New Department" />
+        <select id="mgr-group-dept">
+          <option value="" selected disabled>Select department</option>
+          <option value="HR">HR</option>
+          <option value="Finance">Finance</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Sales">Sales</option>
+        </select>
+        <button id="mgr-create-group" class="btn" style="margin-top:6px;">Create group</button>
+        <div id="mgr-group-msg" class="error-msg" style="margin-top:6px;"></div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Join requests</h3>
+        <ul id="mgr-requests-list" class="channel-list">
+          <!-- Requests injected here by JS -->
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <h3>Create survey</h3>
+        <select id="mgr-survey-group">
+          <option value="" selected disabled>Select group</option>
+          <option value="general"># General</option>
+          <option value="dept-hr"># HR Department</option>
+          <option value="dept-eng"># Engineering Department</option>
+        </select>
+        <input type="text" id="mgr-survey-question" placeholder="Survey question" />
+        <input type="text" id="mgr-option-a" placeholder="Option A" />
+        <input type="text" id="mgr-option-b" placeholder="Option B" />
+        <input type="text" id="mgr-option-c" placeholder="Option C" />
+        <button id="mgr-create-survey" class="btn" style="margin-top:6px;">Publish survey</button>
+        <div id="mgr-survey-msg" class="error-msg" style="margin-top:6px;"></div>
+      </div>
+    </aside>
+    <main class="chat-main">
+      <header class="chat-header">
+        <div>
+          <div id="mgr-current-channel-name" class="channel-title"># General</div>
+          <div class="channel-subtitle">General discussion</div>
+        </div>
+        <div class="chat-header-right">
+          <span id="mgr-online-count">20 online</span>
+        </div>
+      </header>
+      <section id="mgr-message-list" class="message-list"></section>
+      <section id="mgr-survey-results" style="padding:8px 18px 4px 18px;">
+        <!-- Survey results (optional) -->
+      </section>
+      <footer class="chat-input-bar">
+        <button id="mgr-emoji-btn" type="button" class="icon-btn" title="Emojis">😊</button>
+        <div class="input-wrapper">
+          <input id="mgr-message-input" type="text" placeholder="Type a message..." autocomplete="off" />
+        </div>
+        <button id="mgr-mic-btn" type="button" class="icon-btn" title="Voice message">🎙️</button>
+        <button id="mgr-send-btn" type="button" class="icon-btn send-btn" title="Send">➤</button>
+      </footer>
+      <div id="mgr-emoji-picker" class="emoji-picker" style="display:none;">
+        <span class="emoji">😀</span>
+        <span class="emoji">😂</span>
+        <span class="emoji">😊</span>
+        <span class="emoji">😍</span>
+        <span class="emoji">🤔</span>
+        <span class="emoji">🎉</span>
+        <span class="emoji">👍</span>
+        <span class="emoji">🙏</span>
+      </div>
+      <div id="mgr-recording-indicator" class="recording-indicator" style="display:none;">
+        Recording... (press mic again to stop)
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============ ADMIN INTERFACE ============ -->
+<div id="admin-view" class="chat-view" style="display:none;">
+  <div class="chat-layout">
+    <aside class="sidebar">
+      <div class="user-card">
+        <div class="user-initials" id="adm-user-initials">A</div>
+        <div>
+          <div class="user-label">Your anonymous identity</div>
+          <div id="adm-anon-name" class="user-name">Anonymous Admin</div>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Channels</h3>
+        <ul id="adm-channel-list" class="channel-list">
+          <li class="channel-item active" data-group-id="general">
+            <span># General</span>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <h3>Register manager</h3>
+        <input type="text" id="adm-mgr-name" placeholder="Manager name" />
+        <input type="email" id="adm-mgr-email" placeholder="Manager email" />
+        <select id="adm-mgr-dept">
+          <option value="" selected disabled>Select department</option>
+          <option value="HR">HR</option>
+          <option value="Finance">Finance</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Sales">Sales</option>
+        </select>
+        <input type="password" id="adm-mgr-password" placeholder="Temp password" />
+        <button id="adm-register-mgr" class="btn" style="margin-top:6px;">Register manager</button>
+        <div id="adm-mgr-msg" class="error-msg" style="margin-top:6px;"></div>
+      </div>
+      <div class="sidebar-section">
+        <h3>Create general group</h3>
+        <input type="text" id="adm-general-group-name" placeholder="General group name" />
+        <button id="adm-create-general-group" class="btn" style="margin-top:6px;">Create general group</button>
+        <div id="adm-general-msg" class="error-msg" style="margin-top:6px;"></div>
+      </div>
+    </aside>
+    <main class="chat-main">
+      <header class="chat-header">
+        <div>
+          <div id="adm-current-channel-name" class="channel-title"># General</div>
+          <div class="channel-subtitle">Enterprise chat</div>
+        </div>
+        <div class="chat-header-right">
+          <span id="adm-online-count">Admin online</span>
+        </div>
+      </header>
+      <section id="adm-message-list" class="message-list"></section>
+      <footer class="chat-input-bar">
+        <button id="adm-emoji-btn" type="button" class="icon-btn" title="Emojis">😊</button>
+        <div class="input-wrapper">
+          <input id="adm-message-input" type="text" placeholder="Type a message..." autocomplete="off" />
+        </div>
+        <button id="adm-mic-btn" type="button" class="icon-btn" title="Voice message">🎙️</button>
+        <button id="adm-send-btn" type="button" class="icon-btn send-btn" title="Send">➤</button>
+      </footer>
+      <div id="adm-emoji-picker" class="emoji-picker" style="display:none;">
+        <span class="emoji">😀</span>
+        <span class="emoji">😂</span>
+        <span class="emoji">😊</span>
+        <span class="emoji">😍</span>
+        <span class="emoji">🤔</span>
+        <span class="emoji">🎉</span>
+        <span class="emoji">👍</span>
+        <span class="emoji">🙏</span>
+      </div>
+      <div id="adm-recording-indicator" class="recording-indicator" style="display:none;">
+        Recording... (press mic again to stop)
+      </div>
+    </main>
+  </div>
+</div>
+  <script src="scripts.js"></script>
+</body>
+</html>
+
+
